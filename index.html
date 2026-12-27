@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meu caderno do ano</title>
+<meta name="claude:search" content="Caderno digital de hábitos no estilo year in pixels. Quatro abas em que se pinta cada dia do ano com cores: cabelo, ficar em casa, choro e trabalho.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--mesa:#d9d5cf;--papel:#fbfaf7;--tinta:#1d1c1a;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mesa:#24221f;--papel:#ece9e2;color-scheme:dark}}
+:root[data-theme=dark]{--mesa:#24221f;--papel:#ece9e2;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mesa);color:var(--tinta);font:500 14px Quicksand,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:12px 8px}
+nav{display:flex;gap:3px;padding-left:22px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+nav button{flex:1;padding:9px 2px;border-radius:10px 10px 0 0;background:var(--papel);opacity:.6;font-weight:700}
+nav button[aria-selected=true]{opacity:1}
+.folha{position:relative;background:var(--papel);border-radius:4px 4px 10px 10px;padding:14px 8px 24px 30px}
+.folha::before{content:"";position:absolute;left:5px;top:20px;bottom:20px;width:15px;background:radial-gradient(circle at 50% 8px,#222 6px,#999 7px,transparent 8px) 0 0/15px 92px}
+h1{font:600 30px "Dancing Script",cursive;text-align:center;margin:0}
+.ano{display:flex;justify-content:center;align-items:center;gap:8px;margin:2px 0 10px}
+.ano button{font-size:20px;padding:2px 10px}
+.corpo{display:flex;gap:10px;justify-content:center}
+.grade{display:grid;grid-template-columns:18px repeat(12,minmax(0,19px));grid-auto-rows:19px;flex:0 1 246px;border-right:0;font-size:10px;font-weight:700}
+.grade span{display:grid;place-items:center}
+.grade button{border:solid #333;border-width:0 1px 1px 0;padding:0;background:#fff}
+.grade button.t{border-top-width:1px}.grade button.e{border-left-width:1px}
+.grade button:disabled{cursor:default;background:linear-gradient(45deg,transparent 45%,#555 46% 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,#555 46% 54%,#fff 55%)}
+aside{width:108px;flex:none;display:flex;flex-direction:column;gap:6px}
+aside button{display:flex;gap:6px;align-items:center;text-align:left;padding:5px 2px;border-radius:6px;line-height:1.2;font-size:12px}
+aside button[aria-pressed=true]{background:#0000001a;font-weight:700}
+aside i{width:18px;height:18px;border:2px solid #333;flex:none}
+aside svg{width:90px;margin:auto auto 0;fill:none;stroke:#1d1c1a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible{outline:2px solid #1565c0;outline-offset:1px}
+p{text-align:center;margin:14px 0 0;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+<nav role="tablist" id="abas"></nav>
+<div class="folha">
+<h1 id="titulo"></h1>
+<div class="ano"><button id="antes" aria-label="Ano anterior">‹</button><b id="ano"></b><button id="depois" aria-label="Próximo ano">›</button></div>
+<div class="corpo"><div class="grade" id="grade"></div><aside id="legenda"></aside></div>
+<p id="aviso">Escolha uma cor e toque nos dias. Toque de novo para apagar.</p>
+</div>
+</main>
+<script>
+const Q=[
+{id:'cabelo',aba:'Cabelo',t:'Lavagem de cabelo',c:[['#cf7fc4','Lavei o cabelo'],['#1f4e86','Não lavei']],
+ s:'<circle cx="50" cy="40" r="13"/><path d="M36 40q-4 30 6 45M64 40q4 30-6 45M28 85q4-20 14-25M72 85q-4-20-14-25M38 8l-4 12M50 6l-4 12M62 8l-4 12"/>'},
+{id:'casa',aba:'Casa',t:'Dias em que não saí de casa',c:[['#b3a165','Saí'],['#ff9f2e','Saída rápida'],['#a85f28','Quase só em casa'],['#7c2233','Em casa o dia todo']],
+ s:'<path d="M12 48 50 15l38 33M22 42v45h56V42M42 87V62h16v25M28 58h8v10h-8zM64 58h8v10h-8zM70 30V17h9v21"/>'},
+{id:'choro',aba:'Choro',t:'Diário do choro',c:[['#6cc3df','Não chorei'],['#2f4374','Chorei']],
+ s:'<circle cx="50" cy="50" r="38"/><path d="M32 40q6 5 12 0M56 40q6 5 12 0M36 70q14-14 28 0M36 49q-6 9 0 11t0-11M64 49q-6 9 0 11t0-11"/>'},
+{id:'trabalho',aba:'Trabalho',t:'Dias em que quis largar o emprego',c:[['#d9546e','Até gosto do meu trabalho'],['#24733f','Preciso de férias'],['#f2d93b','Não aguento mais'],['#1f8a8c','Já pedi demissão mentalmente'],['#4a4b4f','Folga']],
+ s:'<circle cx="60" cy="40" r="28"/><path d="M60 24v16l12 8M12 58h44v30H12zM25 58v-8h18v8M12 70h44"/>'}];
+const $=id=>document.getElementById(id);
+let dados={},q=0,cor=0,ano=new Date().getFullYear();
+try{dados=JSON.parse(localStorage.getItem('caderno'))||{}}catch(e){}
+function el(tag,texto){const e=document.createElement(tag);if(texto!=null)e.textContent=texto;return e}
+function desenha(){
+ const x=Q[q];
+ $('titulo').textContent=x.t;$('ano').textContent=ano;
+ $('abas').replaceChildren(...Q.map((a,i)=>{const b=el('button',a.aba);b.role='tab';b.ariaSelected=i==q;b.onclick=()=>{q=i;cor=0;desenha()};return b}));
+ $('legenda').replaceChildren(...x.c.map(([h,n],i)=>{const b=el('button'),s=el('i');s.style.background=h;b.append(s,n);b.ariaPressed=i==cor;b.onclick=()=>{cor=i;desenha()};return b}));
+ $('legenda').insertAdjacentHTML('beforeend','<svg viewBox="0 0 100 100" aria-hidden="true">'+x.s+'</svg>');
+ const g=$('grade');g.replaceChildren(el('span'),...[...'JFMAMJJASOND'].map(m=>el('span',m)));
+ for(let d=1;d<=31;d++){
+  g.append(el('span',d));
+  for(let m=0;m<12;m++){
+   const b=el('button'),k=x.id+':'+ano+'-'+m+'-'+d;
+   b.className=(d==1?'t ':'')+(m==0?'e':'');
+   b.disabled=new Date(ano,m,d).getMonth()!=m;
+   b.ariaLabel=d+'/'+(m+1)+(x.c[dados[k]]?', '+x.c[dados[k]][1]:'');
+   if(x.c[dados[k]])b.style.background=x.c[dados[k]][0];
+   b.onclick=()=>{
+    if(dados[k]===cor){delete dados[k];b.style.background=''}else{dados[k]=cor;b.style.background=x.c[cor][0]}
+    b.ariaLabel=d+'/'+(m+1)+(k in dados?', '+x.c[cor][1]:'');
+    try{localStorage.setItem('caderno',JSON.stringify(dados))}catch(e){$('aviso').textContent='Este navegador não está salvando. Abra fora da aba anônima.'}
+   };
+   g.append(b);
+  }
+ }
+}
+$('antes').onclick=()=>{ano--;desenha()};
+$('depois').onclick=()=>{ano++;desenha()};
+desenha();
+</script>
+</body>
+</html>
